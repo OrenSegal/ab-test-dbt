@@ -30,17 +30,20 @@ def pct(x, d=2):
     return f"{100 * x:.{d}f}%"
 
 
-def two_prop(metric):
+def two_prop_counts(x_c, m_c, x_t, m_t):
     """Difference in proportions (treatment minus control), Wald 95% CI, pooled z test."""
-    x_c, x_t = ctl[metric].sum(), trt[metric].sum()
-    p_c, p_t = x_c / n_c, x_t / n_t
+    p_c, p_t = x_c / m_c, x_t / m_t
     diff = p_t - p_c
-    se = np.sqrt(p_c * (1 - p_c) / n_c + p_t * (1 - p_t) / n_t)
-    p_pool = (x_c + x_t) / (n_c + n_t)
-    se_pool = np.sqrt(p_pool * (1 - p_pool) * (1 / n_c + 1 / n_t))
+    se = np.sqrt(p_c * (1 - p_c) / m_c + p_t * (1 - p_t) / m_t)
+    p_pool = (x_c + x_t) / (m_c + m_t)
+    se_pool = np.sqrt(p_pool * (1 - p_pool) * (1 / m_c + 1 / m_t))
     pval = 2 * stats.norm.sf(abs(diff / se_pool))
     return dict(p_c=p_c, p_t=p_t, diff=diff, lo=diff - Z_A * se, hi=diff + Z_A * se,
                 rel=diff / p_c, pval=pval, se=se)
+
+
+def two_prop(metric):
+    return two_prop_counts(ctl[metric].sum(), n_c, trt[metric].sum(), n_t)
 
 
 def mde(p_base):
@@ -59,8 +62,10 @@ p(f"- gate_30: {n_c:,} players, gate_40: {n_t:,} players (total {n_c + n_t:,})."
 p(f"- Share in gate_40: {pct(n_t / (n_c + n_t))}. Chi-square vs 50/50: {chi2:.2f}, p = {srm_p:.4f}.")
 # Worst case for the SRM: every extra gate_40 player was a non-retained player. Drop them all.
 excess = n_t - n_c
+s = two_prop_counts(ctl.retained_d7.sum(), n_c, trt.retained_d7.sum(), n_t - excess)
 p(f"- Stress test: if all {excess:,} extra gate_40 players were never retained and are removed, "
-  f"gate_40 7-day retention becomes {pct(trt.retained_d7.sum() / n_c)} vs {pct(ctl.retained_d7.mean())} in gate_30.")
+  f"gate_40 7-day retention becomes {pct(s['p_t'])} vs {pct(s['p_c'])} in gate_30: difference "
+  f"{100 * s['diff']:+.2f} pp, 95% CI [{100 * s['lo']:+.2f}, {100 * s['hi']:+.2f}], p = {s['pval']:.4f}.")
 
 # 2. Power / minimum detectable effect, using the control baseline.
 p("\n## 2. Power check (alpha 0.05 two-sided, power 0.80)")
