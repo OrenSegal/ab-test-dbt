@@ -17,11 +17,19 @@ ROOT = Path(__file__).resolve().parent.parent
 ALPHA, POWER = 0.05, 0.80
 Z_A, Z_B = stats.norm.ppf(1 - ALPHA / 2), stats.norm.ppf(POWER)
 
-df = duckdb.connect(str(ROOT / "ab_test.duckdb"), read_only=True).sql(
+con = duckdb.connect(str(ROOT / "ab_test.duckdb"), read_only=True)
+df = con.sql(
     "select variant, game_rounds_14d, reached_30_rounds, retained_d1, retained_d7 from fct_player_experiment"
 ).df()
 ctl, trt = df[df.variant == "gate_30"], df[df.variant == "gate_40"]
 n_c, n_t = len(ctl), len(trt)
+
+# The tested dbt summary and this script must agree before anything is reported.
+arms = con.sql("select variant, players, retention_d1, retention_d7 from agg_experiment_arms").df().set_index("variant")
+for arm, d in [("gate_30", ctl), ("gate_40", trt)]:
+    got = (len(d), d.retained_d1.mean(), d.retained_d7.mean())
+    want = tuple(arms.loc[arm, ["players", "retention_d1", "retention_d7"]])
+    assert np.allclose(got, want, rtol=0, atol=1e-9), f"{arm}: script {got} != agg_experiment_arms {want}"
 out = []
 p = out.append
 

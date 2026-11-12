@@ -90,7 +90,7 @@ tests/                         custom tests: no players lost between raw and sum
 experiment/analyze.py          reads the mart, writes results.md and charts/
 ```
 
-Each model has column docs and tests in its `schema.yml` (unique and not-null player ids, accepted group values). `dbt build` runs 23 nodes: 1 seed, 4 models, 18 tests.
+Each model has column docs and tests in its `schema.yml` (unique and not-null player ids, accepted group values). `dbt build` runs 25 nodes: 1 seed, 4 models, 19 data tests, 1 unit test. One data test pins the arm counts and retained counts to the values in the checksummed file, the unit test covers the per-player flags, and `analyze.py` refuses to run if its rates differ from the tested summary table.
 
 The SQL uses dbt's cross-database type macros so the same models run on DuckDB and BigQuery.
 
