@@ -15,6 +15,14 @@
 | 7-day retention (primary) | 19.02% | 18.20% | -0.82 | [-1.33, -0.31] | -4.3% | 0.0016 |
 | 1-day retention (secondary) | 44.82% | 44.23% | -0.59 | [-1.24, +0.06] | -1.3% | 0.0744 |
 
+## 3b. Sample ratio and 7-day retention by rounds played
+| Stratum | gate_30 | gate_40 | Extra in gate_40 | Chi-square p (50/50) | 7-day gate_30 | 7-day gate_40 | Difference (pp) |
+|---|---|---|---|---|---|---|---|
+| Under 30 rounds | 28,044 | 28,876 | +832 | 0.0005 | 4.26% | 3.93% | -0.33 |
+| 30 rounds or more | 16,656 | 16,613 | -43 | 0.8136 | 43.88% | 43.00% | -0.87 |
+
+- Stratified 7-day difference (strata weighted by their share of all players): -0.53 pp, 95% CI [-0.97, -0.09], p = 0.0195. Unstratified: -0.82 pp.
+
 ## 4. Guardrail: game rounds in first 14 days
 - Distribution is very skewed: median 17 (gate_30) vs 16 (gate_40); largest single value 49,854 rounds (next largest 2,961).
 - Raw means: 52.46 vs 51.30. The raw gate_30 mean is pulled up by the one extreme player.

@@ -18,7 +18,7 @@ ALPHA, POWER = 0.05, 0.80
 Z_A, Z_B = stats.norm.ppf(1 - ALPHA / 2), stats.norm.ppf(POWER)
 
 df = duckdb.connect(str(ROOT / "ab_test.duckdb"), read_only=True).sql(
-    "select variant, game_rounds_14d, retained_d1, retained_d7 from fct_player_experiment"
+    "select variant, game_rounds_14d, reached_30_rounds, retained_d1, retained_d7 from fct_player_experiment"
 ).df()
 ctl, trt = df[df.variant == "gate_30"], df[df.variant == "gate_40"]
 n_c, n_t = len(ctl), len(trt)
@@ -83,6 +83,26 @@ for m, label in [("retained_d7", "7-day retention (primary)"), ("retained_d1", "
     r = res[m] = two_prop(m)
     p(f"| {label} | {pct(r['p_c'])} | {pct(r['p_t'])} | {100 * r['diff']:+.2f} | "
       f"[{100 * r['lo']:+.2f}, {100 * r['hi']:+.2f}] | {100 * r['rel']:+.1f}% | {r['pval']:.4f} |")
+
+# 3b. Where the sample ratio imbalance sits, and the estimate with that composition held fixed.
+# A player under 30 rounds cannot have reached either gate, so both arms gave them the same game
+# and the split is fixed before treatment. Stratum sizes should then be 50/50 as well.
+p("\n## 3b. Sample ratio and 7-day retention by rounds played")
+p("| Stratum | gate_30 | gate_40 | Extra in gate_40 | Chi-square p (50/50) | 7-day gate_30 | 7-day gate_40 | Difference (pp) |")
+p("|---|---|---|---|---|---|---|---|")
+est = var = 0.0
+for flag, label in [(False, "Under 30 rounds"), (True, "30 rounds or more")]:
+    c_s, t_s = ctl[ctl.reached_30_rounds == flag], trt[trt.reached_30_rounds == flag]
+    r = two_prop_counts(c_s.retained_d7.sum(), len(c_s), t_s.retained_d7.sum(), len(t_s))
+    w = (len(c_s) + len(t_s)) / (n_c + n_t)
+    est, var = est + w * r["diff"], var + (w * r["se"]) ** 2
+    p(f"| {label} | {len(c_s):,} | {len(t_s):,} | {len(t_s) - len(c_s):+,} | "
+      f"{stats.chisquare([len(c_s), len(t_s)]).pvalue:.4f} | {pct(r['p_c'])} | {pct(r['p_t'])} | {100 * r['diff']:+.2f} |")
+se_st = np.sqrt(var)
+strat = dict(diff=est, lo=est - Z_A * se_st, hi=est + Z_A * se_st, pval=2 * stats.norm.sf(abs(est / se_st)))
+p(f"\n- Stratified 7-day difference (strata weighted by their share of all players): {100 * est:+.2f} pp, "
+  f"95% CI [{100 * strat['lo']:+.2f}, {100 * strat['hi']:+.2f}], p = {strat['pval']:.4f}. "
+  f"Unstratified: {100 * res['retained_d7']['diff']:+.2f} pp.")
 
 # 4. Guardrail: engagement (game rounds in 14 days). Heavily skewed, one extreme value.
 g_c, g_t = ctl.game_rounds_14d, trt.game_rounds_14d

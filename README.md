@@ -51,6 +51,15 @@ Checks and tests (all in [`experiment/analyze.py`](experiment/analyze.py), full 
 
 7-day retention dropped by about 0.8 points and the whole confidence interval is below zero. 1-day retention also dropped, but that difference could be noise.
 
+**Where the imbalance sits.** A player with fewer than 30 rounds cannot have reached either gate, so that split is fixed before the gate does anything and each side of it should also be 50/50.
+
+| Rounds played | gate_30 | gate_40 | Extra in gate_40 | Sample ratio p | 7-day difference |
+|---|---|---|---|---|---|
+| Under 30 | 28,044 | 28,876 | +832 | 0.0005 | -0.33 pp |
+| 30 or more | 16,656 | 16,613 | -43 | 0.81 | -0.87 pp |
+
+All of the extra gate_40 players are low-activity players who never met a gate, and those players rarely come back (about 4%). That alone pulls gate_40's overall rate down. Holding the two strata at their overall shares, the 7-day difference is -0.53 points (95% CI -0.97 to -0.09, p = 0.019). So the effect is somewhere between about 0.5 and 0.8 points, and the smaller figure is the one not helped by the imbalance.
+
 **Guardrail.** Engagement barely moved. Median rounds were 17 vs 16. Capped means were 51.03 vs 50.94 rounds (difference -0.10, CI -1.37 to +1.18). The Mann-Whitney test sat right at the line (p = 0.050), which with a median difference of one round is not a meaningful change. Uncapped, gate_30's mean looks a full round higher, but that's the one extreme player.
 
 ![Game rounds distribution](charts/game_rounds_cdf.png)
@@ -66,7 +75,7 @@ The two distributions sit on top of each other. The dotted lines mark 30 and 40 
 
 ## Recommendation
 
-Keep the gate at level 30. The later gate cost about 0.8 points of 7-day retention, and it didn't buy any extra engagement in return. If the team still wants to move the gate, I'd first fix or explain the sample ratio problem and rerun with level-reached data, so the effect can be measured on players who actually hit the gate.
+Keep the gate at level 30. The later gate cost between about 0.5 and 0.8 points of 7-day retention, and it didn't buy any extra engagement in return. The recommendation still follows after the corrections above: gate_30 is the existing design, every version of the estimate points the same way (raw, stratified, and the worst case for the imbalance), and none of them shows gate_40 doing better. What changed is the confidence: the worst case is borderline, so this is "no reason to move the gate", not "moving it is proven to hurt". If the team still wants to move the gate, I'd first fix or explain the sample ratio problem and rerun with level-reached data, so the effect can be measured on players who actually hit the gate.
 
 ## How it's built
 
