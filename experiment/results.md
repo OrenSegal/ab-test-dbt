@@ -6,8 +6,8 @@
 - Stress test: if all 789 extra gate_40 players were never retained and are removed, gate_40 7-day retention becomes 18.52% vs 19.02% in gate_30: difference -0.50 pp, 95% CI [-1.01, +0.01], p = 0.0561.
 
 ## 2. Power check (alpha 0.05 two-sided, power 0.80)
-- 7-day retention: baseline 19.02%; minimum detectable difference at these arm sizes = 0.73 pp; players per arm needed to detect 1.0 pp = 24,179.
-- 1-day retention: baseline 44.82%; minimum detectable difference at these arm sizes = 0.93 pp; players per arm needed to detect 1.0 pp = 38,823.
+- 7-day retention: baseline 19.02%; minimum detectable difference at these arm sizes = 0.73 pp; power to detect 0.5 pp = 48%; players per arm needed to detect 1.0 pp = 24,179.
+- 1-day retention: baseline 44.82%; minimum detectable difference at these arm sizes = 0.93 pp; power to detect 0.5 pp = 33%; players per arm needed to detect 1.0 pp = 38,823.
 
 ## 3. Retention (treatment gate_40 minus control gate_30)
 | Metric | gate_30 | gate_40 | Difference (pp) | 95% CI (pp) | Relative | p-value |
@@ -29,3 +29,25 @@
 - Means after capping at the pooled 99.9th percentile (1074 rounds): 51.03 vs 50.94; difference -0.10 rounds, 95% CI [-1.37, +1.18], Welch p = 0.8834.
 - Mann-Whitney U (no capping needed): p = 0.0502.
 - Share of players with zero rounds: 4.33% vs 4.52%.
+- Data oddity: 87 players are marked retained at day 1 and 29 at day 7 with zero rounds recorded. Left in; too few to move any result.
+
+Share of players by rounds played (gate_40 minus gate_30):
+
+| Rounds | gate_30 | gate_40 | Difference (pp) | 95% CI (pp) |
+|---|---|---|---|---|
+| 0-9 | 37.66% | 38.26% | +0.59 | [-0.04, +1.23] |
+| 10-19 | 15.95% | 16.27% | +0.33 | [-0.15, +0.81] |
+| 20-29 | 9.13% | 8.95% | -0.18 | [-0.55, +0.20] |
+| 30-39 | 6.91% | 6.12% | -0.79 | [-1.11, -0.47] |
+| 40-49 | 5.00% | 4.38% | -0.63 | [-0.90, -0.35] |
+| 50-59 | 3.51% | 3.65% | +0.14 | [-0.10, +0.38] |
+| 60-69 | 2.67% | 2.79% | +0.11 | [-0.10, +0.33] |
+| 70-79 | 2.11% | 2.20% | +0.09 | [-0.10, +0.28] |
+| 80-89 | 1.80% | 1.81% | +0.01 | [-0.16, +0.19] |
+| 90-99 | 1.46% | 1.62% | +0.16 | [+0.00, +0.32] |
+| 100+ | 13.80% | 13.96% | +0.16 | [-0.29, +0.61] |
+
+## 5. Holm-adjusted p-values across the three metrics
+- 7-day retention: raw 0.0016, adjusted 0.0047.
+- Game rounds (Mann-Whitney): raw 0.0502, adjusted 0.1004.
+- 1-day retention: raw 0.0744, adjusted 0.1004.
