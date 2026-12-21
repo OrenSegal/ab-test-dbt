@@ -14,3 +14,18 @@ models:
         description: >
           Played at least 30 rounds in 14 days. A rough proxy for reaching the first gate
           (rounds are not levels, so this is approximate).
+
+unit_tests:
+  - name: player_flags_follow_variant_and_rounds
+    model: int_player_outcomes
+    given:
+      - input: ref('stg_cookie_cats')
+        rows:
+          - {user_id: 1, variant: gate_30, game_rounds_14d: 0, retained_d1: false, retained_d7: false}
+          - {user_id: 2, variant: gate_40, game_rounds_14d: 29, retained_d1: true, retained_d7: false}
+          - {user_id: 3, variant: gate_40, game_rounds_14d: 30, retained_d1: true, retained_d7: true}
+    expect:
+      rows:
+        - {user_id: 1, is_treatment: false, played_zero_rounds: true, reached_30_rounds: false}
+        - {user_id: 2, is_treatment: true, played_zero_rounds: false, reached_30_rounds: false}
+        - {user_id: 3, is_treatment: true, played_zero_rounds: false, reached_30_rounds: true}
